@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FitTracker - Your Fitness Journey</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css?v=5">
+    <!-- Firebase SDK (Compat) -->
+    <script src="https://www.gstatic.com/firebasejs/10.5.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.5.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.5.0/firebase-firestore-compat.js"></script>
+    <!-- Chart.js for graphs -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.js"></script>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar" id="navbar" style="display:none;">
+        <div class="navbar-container">
+            <div class="navbar-logo">
+                <span class="logo-icon">∧</span>
+                <span>FitTracker</span>
+            </div>
+            <div class="nav-menu">
+                <a href="#/" class="nav-link" id="nav-dashboard" onclick="goPage('dashboard')">Overview</a>
+                <a href="#/" class="nav-link" id="nav-goals" onclick="goPage('goals')">Tracker</a>
+                <a href="#/" class="nav-link" id="nav-coach" onclick="goPage('coach')">Planner</a>
+                <a href="#/" class="nav-link" id="nav-engagement" onclick="goPage('engagement')">
+                    Engagement
+                    <span id="engagement-reminder-badge" class="nav-badge" title="Unread reminders">0</span>
+                    <span id="engagement-nutrition-badge" class="nav-badge nav-badge-secondary" title="Today's nutrition entries">0</span>
+                </a>
+                <a href="#/" class="nav-link" id="nav-profile" onclick="goPage('profile')">Account</a>
+                <button class="logout-btn" onclick="logout()">Logout</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main id="app">
+        <!-- Login Page -->
+        <div id="login-page" class="page">
+            <div class="auth-container">
+                <div class="auth-card">
+                    <div class="auth-header">
+                        <h2>Sign in to your account to continue your fitness journey</h2>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="login_email">Email</label>
+                        <div class="input-with-icon">
+                            <span class="input-icon">✉️</span>
+                            <input 
+                                type="email" 
+                                id="login_email" 
+                                placeholder="your.email@example.com"
+                                class="form-input"
+                            >
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="login_password">Password</label>
+                        <div class="input-with-icon">
+                            <span class="input-icon">🔒</span>
+                            <input 
+                                type="password" 
+                                id="login_password" 
+                                placeholder="••••••••"
+                                class="form-input"
+                            >
+                        </div>
+                        <a href="#" class="forgot-password">Forgot password?</a>
+                    </div>
+
+                    <div class="form-group checkbox">
+                        <input type="checkbox" id="remember_me">
+                        <label for="remember_me">Remember me</label>
+                    </div>
+
+                    <button class="btn btn-primary btn-block" id="login-btn" onclick="login()">
+                        <span class="btn-text">Sign In</span>
+                        <span class="spinner" style="display:none;">↻</span>
+                    </button>
+
+                    <div class="auth-divider">OR CONTINUE WITH</div>
+
+                    <div class="social-auth">
+                        <button class="social-btn" type="button">
+                            <span>G</span> Google
+                        </button>
+                        <button class="social-btn" type="button">
+                            <span>🍎</span> Apple
+                        </button>
+                    </div>
+
+                    <p class="auth-footer">
+                        Don't have an account? <a href="#" onclick="goPage('signup')">Sign up</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Signup Page -->
+        <div id="signup-page" class="page" style="display:none;">
+            <div class="auth-container signup-container">
+                <div class="auth-card">
+                    <div class="auth-header">
+                        <h2>Create your account and start your fitness journey today</h2>
+                    </div>
+
+                    <!-- Step 1: Personal Information -->
+                    <div id="signup-step-1" class="wizard-step">
+                        <div class="section-title">Step 1: Account Basics</div>
+                        
+                        <div class="form-group">
+                            <label for="signup_fullname">Full Name</label>
+                            <div class="input-with-icon">
+                                <span class="input-icon">👤</span>
+                                <input type="text" id="signup_fullname" placeholder="Your Full Name" class="form-input">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="signup_email">Email</label>
+                            <div class="input-with-icon">
+                                <span class="input-icon">✉️</span>
+                                <input type="email" id="signup_email" placeholder="your.email@example.com" class="form-input">
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="signup_password">Password</label>
+                                <div class="input-with-icon">
+                                    <span class="input-icon">🔒</span>
+                                    <input type="password" id="signup_password" placeholder="••••••••" class="form-input">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="signup_password_confirm">Confirm Password</label>
+                                <div class="input-with-icon">
+                                    <span class="input-icon">🔒</span>
+                                    <input type="password" id="signup_password_confirm" placeholder="••••••••" class="form-input">
+                                </div>
+                            </div>
+                        </div>
+                        <button class="btn btn-primary btn-block" onclick="nextWizardStep(2)">Next Step</button>
+                        <p class="auth-footer">Already have an account? <a href="#" onclick="goPage('login')">Sign in</a></p>
+                    </div>
+
+                    <!-- Step 2: Physical Metrics -->
+                    <div id="signup-step-2" class="wizard-step" style="display:none;">
+                        <div class="section-title">Step 2: Physical Metrics</div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="signup_dob">Date of Birth</label>
+                                <div class="input-with-icon">
+                                    <span class="input-icon">📅</span>
+                                    <input type="date" id="signup_dob" class="form-input">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="signup_gender">Gender</label>
+                                <select id="signup_gender" class="form-input">
+                                    <option value="">Select gender</option>
+                                    <option value="male">Male</option>
+                                    <option value="female">Female</option>
+                                    <option value="other">Other</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="signup_height">Height (cm)</label>
+                                <div class="input-with-icon">
+                                    <span class="input-icon">📏</span>
+                                    <input type="number" id="signup_height" placeholder="170" class="form-input">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="signup_weight">Weight (kg)</label>
+                                <div class="input-with-icon">
+                                    <span class="input-icon">⚖️</span>
+                                    <input type="number" id="signup_weight" placeholder="70" class="form-input">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-row" style="margin-top: 16px;">
+                            <button class="btn btn-secondary" onclick="prevWizardStep(1)">Back</button>
+                            <button class="btn btn-primary" onclick="nextWizardStep(3)">Next Step</button>
+                        </div>
+                    </div>
+
+                    <!-- Step 3: Fitness Goals -->
+                    <div id="signup-step-3" class="wizard-step" style="display:none;">
+                        <div class="section-title">Step 3: Fitness Goals</div>
+
+                        <div class="form-group">
+                            <label for="signup_primary_goal">Primary Fitness Goal</label>
+                            <select id="signup_primary_goal" class="form-input">
+                                <option value="">Select goal</option>
+                                <option value="build_muscle">Build Muscle</option>
+                                <option value="lose_weight">Lose Weight</option>
+                                <option value="increase_endurance">Increase Endurance</option>
+                                <option value="maintain_fitness">Maintain Fitness</option>
+                                <option value="improve_flexibility">Improve Flexibility</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="signup_secondary_goal">Secondary Fitness Goal</label>
+                            <select id="signup_secondary_goal" class="form-input">
+                                <option value="">Select goal</option>
+                                <option value="build_muscle">Build Muscle</option>
+                                <option value="lose_weight">Lose Weight</option>
+                                <option value="increase_endurance">Increase Endurance</option>
+                                <option value="maintain_fitness">Maintain Fitness</option>
+                                <option value="improve_flexibility">Improve Flexibility</option>
+                            </select>
+                        </div>
+
+                        <div class="form-row" style="margin-top: 16px;">
+                            <button class="btn btn-secondary" onclick="prevWizardStep(2)">Back</button>
+                            <button class="btn btn-primary" id="signup-btn" onclick="signup()" style="flex: 2;">
+                                <span class="btn-text">Create Account</span>
+                                <span class="spinner" style="display:none;">↻</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dashboard Page -->
+        <div id="dashboard-page" class="page" style="display:none;">
+            <!-- User Header -->
+            <div class="user-header">
+                <div class="user-avatar">
+                    <span id="user-avatar-initial">🏃</span>
+                </div>
+                <div class="user-info">
+                    <h2 id="user-name">Welcome Back!</h2>
+                    <p id="user-email">Loading profile...</p>
+                    <div class="user-goals">
+                        <span id="user-goal-primary" style="display:none;"></span>
+                        <span id="user-goal-secondary" style="display:none;"></span>
+                    </div>
+                </div>
+                <button class="btn btn-secondary" onclick="goPage('profile')">Edit Profile</button>
+            </div>
+
+            <!-- Stats Cards -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">∧</div>
+                    <div class="stat-value" id="stat-workouts">0</div>
+                    <div class="stat-label">Workouts Completed</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">📈</div>
+                    <div class="stat-value" id="stat-streak">0 days</div>
+                    <div class="stat-label">Current Streak</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">🔥</div>
+                    <div class="stat-value" id="stat-calories">0</div>
+                    <div class="stat-label">Calories Burned</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">🏆</div>
+                    <div class="stat-value" id="stat-achievements">0</div>
+                    <div class="stat-label">Achievements</div>
+                </div>
+            </div>
+
+            <!-- Tabs -->
+            <div class="tabs">
+                <button class="tab-btn active" onclick="switchDashboardTab('profile')">Profile</button>
+                <button class="tab-btn" onclick="switchDashboardTab('health')">Health Metrics</button>
+                <button class="tab-btn" onclick="switchDashboardTab('goals')">Goals</button>
+            </div>
+
+            <!-- Profile Tab Content -->
+            <div id="tab-profile" class="tab-content">
+                <div class="info-section">
+                    <h3>Personal Information</h3>
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <label>Full Name</label>
+                            <p id="info-fullname">-</p>
+                        </div>
+                        <div class="info-item">
+                            <label>Email</label>
+                            <p id="info-email">-</p>
+                        </div>
+                        <div class="info-item">
+                            <label>Date of Birth</label>
+                            <p id="info-dob">-</p>
+                        </div>
+                        <div class="info-item">
+                            <label>Gender</label>
+                            <p id="info-gender">-</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Health Metrics Tab -->
+            <div id="tab-health" class="tab-content" style="display:none;">
+                <div class="health-section">
+                    <h3>Physical Metrics</h3>
+                    <div class="health-grid">
+                        <div class="health-item">
+                            <label>Height</label>
+                            <p id="health-height">-</p>
+                        </div>
+                        <div class="health-item">
+                            <label>Weight</label>
+                            <p id="health-weight">-</p>
+                        </div>
+                        <div class="health-item">
+                            <label>BMI</label>
+                            <p id="health-bmi">-</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Goals Tab -->
+            <div id="tab-goals" class="tab-content" style="display:none;">
+                <div class="goals-section">
+                    <h3>Your Fitness Goals</h3>
+                    <div id="dashboard-goals-list"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Goals Page -->
+        <div id="goals-page" class="page" style="display:none;">
+            <div class="page-header">
+                <h1>Goals & Activity Tracker</h1>
+                <p>Turn your plans into measurable progress</p>
+            </div>
+
+            <!-- Goals Stats -->
+            <div class="goals-stats">
+                <div class="goals-stat">
+                    <div class="stat-icon">🏆</div>
+                    <div>Completed<br><span class="stat-big-number" id="goals-completed">0/3</span></div>
+                </div>
+                <div class="goals-stat">
+                    <div class="stat-icon">📊</div>
+                    <div>Avg Progress<br><span class="stat-big-number" id="goals-avg-progress">69%</span></div>
+                </div>
+                <div class="goals-stat">
+                    <div class="stat-icon">⚡</div>
+                    <div>Active Goals<br><span class="stat-big-number" id="goals-active-count">0</span></div>
+                </div>
+                <div class="goals-stat">
+                    <div class="stat-icon">📈</div>
+                    <div>Day Streak<br><span class="stat-big-number" id="goals-streak">0</span></div>
+                </div>
+            </div>
+
+            <!-- Goals Tabs -->
+            <div class="goals-tabs">
+                <button class="goals-tab-btn active" onclick="switchGoalsTab('goals')">Goals</button>
+                <button class="goals-tab-btn" onclick="switchGoalsTab('activities')">Activities</button>
+                <button class="goals-tab-btn" onclick="switchGoalsTab('progress')">Progress</button>
+                <button class="goals-tab-btn" onclick="switchGoalsTab('achievements')">Achievements</button>
+            </div>
+
+            <!-- Goals Tab -->
+            <div id="goals-tab-content" class="goals-tab-content">
+                <div class="goals-actions">
+                    <button class="btn btn-primary btn-sm" onclick="showAddActivityModal()">+ Log Activity</button>
+                    <button class="btn btn-primary btn-sm" onclick="showAddGoalModal()">+ Add New Goal</button>
+                </div>
+
+                <div id="goals-list" class="goals-grid">
+                    <!-- Goals will be loaded here -->
+                </div>
+            </div>
+
+            <!-- Activities Tab -->
+            <div id="activities-tab-content" class="goals-tab-content" style="display:none;">
+                <div class="activity-section">
+                    <h3>Activity History</h3>
+                    <div class="search-bar">
+                        <input type="text" placeholder="Search activities..." class="search-input">
+                        <select class="search-filter">
+                            <option>All Activities</option>
+                            <option>Workouts</option>
+                            <option>Steps</option>
+                            <option>Diet</option>
+                        </select>
+                    </div>
+                    <div id="activities-list">
+                        <p class="empty-state">No activities logged yet. Start logging your workouts!</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Progress Tab -->
+            <div id="progress-tab-content" class="goals-tab-content" style="display:none;">
+                <div class="progress-section">
+                    <h3>Weekly Progress</h3>
+                    <canvas id="progressChart" width="400" height="200"></canvas>
+                </div>
+            </div>
+
+            <!-- Achievements Tab -->
+            <div id="achievements-tab-content" class="goals-tab-content" style="display:none;">
+                <div class="achievements-section">
+                    <div id="achievements-list" class="achievement-grid">
+                        <!-- Achievements will be dynamically loaded here -->
+                        <p class="empty-state">Loading achievements...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Coach Page -->
+        <div id="coach-page" class="page" style="display:none;">
+            <div class="page-header">
+                <h1>Adaptive Planner</h1>
+                <p>Plan smart training with readiness guidance and weekly challenges</p>
+            </div>
+
+            <div class="coach-grid">
+                <div class="coach-card">
+                    <h3 style="margin-bottom: 24px;">Daily Adaptive Plan</h3>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="coach-focus">Training Focus</label>
+                            <select id="coach-focus" class="form-input">
+                                <option value="endurance">Endurance</option>
+                                <option value="strength">Strength</option>
+                                <option value="fat-loss">Fat Loss</option>
+                                <option value="mobility">Mobility</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="coach-minutes">Available Minutes</label>
+                            <input type="number" id="coach-minutes" class="form-input" value="40" min="20" max="90">
+                        </div>
+                    </div>
+                    <button class="btn btn-primary btn-sm" onclick="generateDailyPlan()">Generate Plan</button>
+                    <div id="coach-plan-result" class="coach-result">
+                        <p class="empty-state">No plan generated yet. Create your first adaptive plan.</p>
+                    </div>
+                </div>
+
+                <div class="coach-card">
+                    <h3 style="margin-bottom: 24px;">Weekly Micro-Challenges</h3>
+                    <div class="goals-actions" style="margin-bottom: 32px;">
+                        <button class="btn btn-primary btn-sm" onclick="generateChallenge('steps')">Generate Step Challenge</button>
+                        <button class="btn btn-secondary btn-sm" onclick="loadChallengesData()">Refresh</button>
+                    </div>
+                    <div id="challenges-list" class="goals-grid">
+                        <p class="empty-state">No challenges yet. Generate one to get started.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Engagement Page -->
+        <div id="engagement-page" class="page" style="display:none;">
+            <div class="page-header">
+                <h1>Engagement Hub</h1>
+                <p>Log nutrition, add reminders, and post community updates</p>
+            </div>
+
+            <div class="engagement-grid">
+                <div class="engagement-card">
+                    <h3>Quick Nutrition Log</h3>
+                    <form class="engagement-form" onsubmit="addNutritionEntry(event)">
+                        <div class="form-group">
+                            <label for="nutrition_food">Food Item</label>
+                            <input type="text" id="nutrition_food" class="form-input" placeholder="e.g. Oats with banana" required>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="nutrition_calories">Calories</label>
+                                <input type="number" id="nutrition_calories" class="form-input" placeholder="300">
+                            </div>
+                            <div class="form-group">
+                                <label for="nutrition_meal">Meal Type</label>
+                                <select id="nutrition_meal" class="form-input">
+                                    <option value="breakfast">Breakfast</option>
+                                    <option value="lunch">Lunch</option>
+                                    <option value="dinner">Dinner</option>
+                                    <option value="snack">Snack</option>
+                                </select>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-sm">Save Nutrition</button>
+                    </form>
+                    <div id="nutrition-list" class="engagement-list"></div>
+                </div>
+
+                <div class="engagement-card">
+                    <h3>Reminder Center</h3>
+                    <form class="engagement-form" onsubmit="createReminder(event)">
+                        <div class="form-group">
+                            <label for="reminder_title">Title</label>
+                            <input type="text" id="reminder_title" class="form-input" placeholder="Hydration check" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="reminder_message">Message</label>
+                            <textarea id="reminder_message" class="form-input" rows="3" placeholder="Drink a glass of water before lunch." required></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-sm">Create Reminder</button>
+                    </form>
+                    <div id="notifications-list" class="engagement-list"></div>
+                </div>
+
+                <div class="engagement-card">
+                    <h3>Community Pulse</h3>
+                    <form class="engagement-form" onsubmit="postCommunityUpdate(event)">
+                        <div class="form-group">
+                            <label for="community_activity_type">Activity Type</label>
+                            <select id="community_activity_type" class="form-input">
+                                <option value="walking">Walking</option>
+                                <option value="running">Running</option>
+                                <option value="gym">Gym</option>
+                                <option value="cycling">Cycling</option>
+                                <option value="yoga">Yoga</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="community_content">Update</label>
+                            <textarea id="community_content" class="form-input" rows="3" placeholder="Share your progress today..." required></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-sm">Post Update</button>
+                    </form>
+                    <div id="community-feed" class="engagement-list"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Profile Page -->
+        <div id="profile-page" class="page" style="display:none;">
+            <div class="profile-container">
+                <h1 style="margin-bottom: 24px;">Account & Health Settings</h1>
+
+                <form class="profile-form" onsubmit="updateProfile(event)">
+                    <div class="profile-bento-grid">
+                        <!-- Personal Information -->
+                        <fieldset class="form-section profile-bento-card">
+                            <legend>Personal Information</legend>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="profile_fullname">Full Name</label>
+                                    <input type="text" id="profile_fullname" class="form-input">
+                                </div>
+                                <div class="form-group">
+                                    <label for="profile_email">Email</label>
+                                    <input type="email" id="profile_email" class="form-input" disabled>
+                                </div>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="profile_dob">Date of Birth</label>
+                                    <input type="date" id="profile_dob" class="form-input">
+                                </div>
+                                <div class="form-group">
+                                    <label for="profile_gender">Gender</label>
+                                    <select id="profile_gender" class="form-input">
+                                        <option value="">Select gender</option>
+                                        <option value="male">Male</option>
+                                        <option value="female">Female</option>
+                                        <option value="other">Other</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </fieldset>
+
+                        <!-- Physical Metrics -->
+                        <fieldset class="form-section profile-bento-card">
+                            <legend>Physical Metrics</legend>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="profile_height">Height (cm)</label>
+                                    <input type="number" id="profile_height" class="form-input">
+                                </div>
+                                <div class="form-group">
+                                    <label for="profile_weight">Weight (kg)</label>
+                                    <input type="number" id="profile_weight" class="form-input">
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="profile_bmi">BMI</label>
+                                    <input type="text" id="profile_bmi" class="form-input" disabled>
+                                </div>
+                            </div>
+                        </fieldset>
+
+                        <!-- Fitness Goals -->
+                        <fieldset class="form-section profile-bento-card">
+                            <legend>Fitness Goals</legend>
+                            <div class="form-group">
+                                <label for="profile_primary_goal">Primary Fitness Goal</label>
+                                <select id="profile_primary_goal" class="form-input">
+                                    <option value="">Select goal</option>
+                                    <option value="build_muscle">Build Muscle</option>
+                                    <option value="lose_weight">Lose Weight</option>
+                                    <option value="increase_endurance">Increase Endurance</option>
+                                    <option value="maintain_fitness">Maintain Fitness</option>
+                                    <option value="improve_flexibility">Improve Flexibility</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="profile_secondary_goal">Secondary Fitness Goal</label>
+                                <select id="profile_secondary_goal" class="form-input">
+                                    <option value="">Select goal</option>
+                                    <option value="build_muscle">Build Muscle</option>
+                                    <option value="lose_weight">Lose Weight</option>
+                                    <option value="increase_endurance">Increase Endurance</option>
+                                    <option value="maintain_fitness">Maintain Fitness</option>
+                                    <option value="improve_flexibility">Improve Flexibility</option>
+                                </select>
+                            </div>
+                        </fieldset>
+                    </div>
+
+                    <!-- Buttons -->
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">Save Changes</button>
+                        <button type="button" class="btn btn-secondary" onclick="goPage('dashboard')">Cancel</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Add Activity Modal -->
+        <div id="activity-modal" class="modal" style="display:none;">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2>Log Activity</h2>
+                    <button class="modal-close" onclick="closeActivityModal()">&times;</button>
+                </div>
+                <form class="modal-form" onsubmit="addActivity(event)">
+                    <div class="form-group">
+                        <label for="activity_type">Activity Type</label>
+                        <select id="activity_type" class="form-input" required>
+                            <option value="">Select activity</option>
+                            <option value="walking">Walking</option>
+                            <option value="running">Running</option>
+                            <option value="gym">Gym</option>
+                            <option value="cycling">Cycling</option>
+                            <option value="swimming">Swimming</option>
+                            <option value="yoga">Yoga</option>
+                        </select>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="activity_steps">Steps</label>
+                            <input 
+                                type="number" 
+                                id="activity_steps" 
+                                class="form-input"
+                                placeholder="0"
+                            >
+                        </div>
+                        <div class="form-group">
+                            <label for="activity_duration">Duration (min)</label>
+                            <input 
+                                type="number" 
+                                id="activity_duration" 
+                                class="form-input"
+                                placeholder="0"
+                                required
+                            >
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="activity_calories">Calories Burned</label>
+                            <input 
+                                type="number" 
+                                id="activity_calories" 
+                                class="form-input"
+                                placeholder="0"
+                            >
+                        </div>
+                        <div class="form-group">
+                            <label for="activity_distance">Distance (km)</label>
+                            <input 
+                                type="number" 
+                                id="activity_distance" 
+                                step="0.1"
+                                class="form-input"
+                                placeholder="0"
+                            >
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="activity_notes">Notes</label>
+                        <textarea 
+                            id="activity_notes" 
+                            class="form-input"
+                            rows="3"
+                            placeholder="Add any notes about your workout..."
+                        ></textarea>
+                    </div>
+
+                    <div class="modal-actions">
+                        <button type="submit" class="btn btn-primary">Log Activity</button>
+                        <button type="button" class="btn btn-secondary" onclick="closeActivityModal()">Cancel</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Add Goal Modal -->
+        <div id="goal-modal" class="modal" style="display:none;">
+            <div class="modal-content profile-bento-card">
+                <div class="modal-header">
+                    <h2>Add New Goal</h2>
+                    <button class="modal-close" onclick="closeAddGoalModal()">&times;</button>
+                </div>
+                <form class="modal-form" onsubmit="addGoal(event)">
+                    <div class="form-group">
+                        <label for="goal_type">Goal Type</label>
+                        <input type="text" id="goal_type" class="form-input" placeholder="e.g. Monthly Run" required>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="goal_target">Target Value</label>
+                            <input type="number" id="goal_target" class="form-input" placeholder="e.g. 50" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="goal_unit">Unit</label>
+                            <input type="text" id="goal_unit" class="form-input" placeholder="e.g. km" required>
+                        </div>
+                    </div>
+
+                    <div class="modal-actions">
+                        <button type="submit" class="btn btn-primary">Create Goal</button>
+                        <button type="button" class="btn btn-secondary" onclick="closeAddGoalModal()">Cancel</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Modal Overlay -->
+        <div id="modal-overlay" class="modal-overlay" style="display:none;" onclick="closeModals()"></div>
+    </main>
+
+    <script src="script.js?v=4"></script>
+</body>
+</html>
