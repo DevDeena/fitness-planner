@@ -1,21 +1,31 @@
+
 # Environment variables
 .env
 .env.local
 .env.*.local
+*.env
 
 # Firebase
 firebase-key.json
+firebase-key*.json
+*firebase-adminsdk*.json
 firebase-config.js
 
-# Python
+# Python virtual environments
+.venv/
+**/.venv/
+venv/
+env/
+ENV/
+
+# Python cache and compiled files
 __pycache__/
 *.py[cod]
 *$py.class
 *.so
 .Python
-env/
-venv/
-ENV/
+
+# Python build and distribution
 build/
 develop-eggs/
 dist/
@@ -30,7 +40,6 @@ var/
 wheels/
 *.egg-info/
 .installed.cfg
-*.egg
 
 # IDE
 .vscode/
@@ -50,11 +59,7 @@ database.db
 *.log
 logs/
 
-# OS
-.DS_Store
-Thumbs.db
-
-# Node (if using for frontend build tools)
+# Node.js
 node_modules/
 npm-debug.log*
 yarn-debug.log*
@@ -67,3 +72,7 @@ build/
 # Cache
 .cache/
 .pytest_cache/
+
+# OS
+.DS_Store
+Thumbs.db
