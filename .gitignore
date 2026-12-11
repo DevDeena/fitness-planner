@@ -76,3 +76,9 @@ build/
 # OS
 .DS_Store
 Thumbs.db
+
+# Local unrelated files
+IMG-20260227-WA*.jpg
+Template for Functional Test Cases.xlsx
+Template for Maintenance Process Model.pptx
+Template for RMMM Plan.docx
