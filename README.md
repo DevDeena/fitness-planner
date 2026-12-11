@@ -1,200 +1,204 @@
-# FitTracker - Complete Fitness Tracking Application
+# FitTracker – Fitness Tracking Application
 
-A modern, professional fitness tracking application with Firebase backend and a beautiful, responsive frontend.
+A full-stack fitness tracking application built with **Flask, Firebase, and Vanilla JavaScript**. FitTracker helps users manage their fitness profiles, set goals, log activities, and monitor their progress through an interactive dashboard.
 
-## ✨ What's New
+## Features
 
-This project has been completely redesigned with:
+- **User Authentication** – Account registration and login using Firebase Authentication.
+- **Profile Management** – Manage personal information and fitness-related metrics.
+- **Goal Tracking** – Create fitness goals and monitor progress.
+- **Activity Logging** – Record workouts and track activity history.
+- **Progress Analytics** – Visualize fitness progress through interactive charts.
+- **Achievement System** – Track achievements and milestones.
+- **Adaptive Coaching** – Personalized daily training suggestions through the coaching module.
+- **Challenge Engine** – Weekly personalized fitness challenges.
+- **Responsive Interface** – Designed for desktop, tablet, and mobile devices.
+- **Firestore Integration** – Store and retrieve application data using Cloud Firestore.
 
-### Backend Improvements
-- **Firebase Firestore Integration** - Replaced SQLite with Cloud Firestore for scalable, real-time database
-- **Firebase Authentication** - Secure user authentication with email/password
-- **Modern REST API** - Updated all endpoints to work with Firestore
-- **CORS Support** - Enabled Cross-Origin Resource Sharing for frontend-backend communication
-- **Consolidated Modules**:
-  - `auth.py` - Authentication and identity bootstrapping
-  - `profile.py` - Account profile and health metrics
-  - `activity.py` - Workout/activity logging
-  - `goals.py` - Goal lifecycle and progress values
-  - `coach.py` - Adaptive daily training planner
-  - `challenges.py` - Weekly micro-challenge engine
-  - `insights.py` - Unified overview/tracker analytics snapshots
-  - `engagement.py` - Nutrition, notifications, community feed, system stats
+## Technology Stack
 
-### Frontend Transformation
-- **Professional UI Design** - Beautiful, modern interface matching professional mockups
-- **Responsive Layout** - Works perfectly on desktop, tablet, and mobile
-- **Multiple Pages**:
-  - Login page with email/password authentication
-  - Signup page with comprehensive profile setup
-  - Dashboard with user stats and profile information
-  - Goals page with progress tracking and activity logging
-  - Profile management with health metrics
-  
-- **Key Features**:
-  - User authentication with Firebase
-  - Real-time data updates from Firestore
-  - Activity history and filtering
-  - Progress charts using Chart.js
-  - Goal progress visualization
-  - Achievement tracking
-  - Smooth animations and transitions
-  - Mobile-responsive design
+| Component | Technologies |
+|---|---|
+| Backend | Python, Flask |
+| Database | Google Cloud Firestore |
+| Authentication | Firebase Authentication |
+| Frontend | HTML5, CSS3, JavaScript |
+| Data Visualization | Chart.js |
+| Firebase Integration | Firebase Admin SDK |
 
-### Complete Setup Guide
-- **SETUP.md** - Comprehensive setup instructions for Firebase and deployment
-- **.env.example** - Environment variables template
-- **.gitignore** - Prevents sensitive files from being committed
+## Project Structure
 
-## Quick Start
+```text
+fitness_planner/
+│
+├── app.py
+├── requirements.txt
+├── SETUP.md
+├── .env.example
+├── .gitignore
+│
+├── frontend/
+│   ├── index.html
+│   ├── style.css
+│   └── script.js
+│
+├── modules/
+│   ├── auth.py
+│   ├── profile.py
+│   ├── activity.py
+│   ├── goals.py
+│   ├── coach.py
+│   ├── challenges.py
+│   ├── insights.py
+│   └── engagement.py
+│
+└── utils/
+    └── db.py
+```
 
-### 1. Install Dependencies
+## Getting Started
+
+### Prerequisites
+
+- Python 3.x
+- pip
+- A Firebase project
+- Firebase Authentication enabled
+- Cloud Firestore configured
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/DevDeena/fitness-planner.git
+cd fitness-planner
+```
+
+### 2. Create a Virtual Environment
+
+```bash
+python -m venv .venv
+```
+
+Activate it on Windows:
+
+```powershell
+.venv\Scripts\Activate.ps1
+```
+
+### 3. Install Dependencies
+
 ```bash
 pip install -r requirements.txt
 ```
 
-### 2. Set Up Firebase
-Follow the detailed instructions in [SETUP.md](SETUP.md)
+### 4. Configure Firebase
 
-### 3. Configure Environment
-Copy `.env.example` to `.env` and update with your Firebase credentials
+Follow the instructions in [SETUP.md](SETUP.md) to:
 
-### 4. Run the Backend
+- Create and configure a Firebase project.
+- Enable Firebase Authentication.
+- Set up Cloud Firestore.
+- Configure the Firebase credentials.
+- Configure the frontend Firebase settings.
+
+### 5. Configure Environment Variables
+
+Copy the example environment file:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Update `.env` with the required configuration values according to `SETUP.md`.
+
+**Important:** Never commit `.env` files, Firebase service account credentials, or other private configuration files to GitHub.
+
+### 6. Run the Application
+
+Start the Flask backend:
+
 ```bash
 python app.py
 ```
 
-### 5. Open Frontend
-Open `frontend/index.html` in your browser or serve it locally
+Open the frontend using the local serving instructions provided in `SETUP.md`.
 
-## Project Structure
+## Application Modules
 
-```
-fitness_planner/
-├── SETUP.md                 # Complete setup guide
-├── app.py                   # Flask application
-├── requirements.txt         # Python dependencies
-├── .env.example             # Example environment variables
-├── .gitignore               # Git ignore rules
-│
-├── frontend/
-│   ├── index.html          # Professional UI
-│   ├── style.css           # Beautiful styling
-│   └── script.js           # Firebase integration & logic
-│
-├── modules/
-│   ├── auth.py             # Firebase Auth
-│   ├── profile.py          # Profile Management
-│   ├── activity.py         # Activity Tracking
-│   ├── goals.py            # Goal Management
-│   ├── coach.py            # Adaptive daily planner
-│   ├── challenges.py       # Personalized challenges
-│   ├── insights.py         # Consolidated insights/analytics
-│   └── engagement.py       # Nutrition + notifications + social + stats
-│
-└── utils/
-    └── db.py               # Firestore utilities
-```
-
-## Key Features
-
-✅ User Authentication
-✅ Profile Management
-✅ Goal Setting & Tracking
-✅ Activity Logging
-✅ Progress Analytics
-✅ Week Progress Charts
-✅ Achievement System
-✅ Responsive Design
-✅ Real-time Updates
-✅ Data Security
-✅ Adaptive AI-style Coaching (novelty)
-✅ Personalized Challenge Engine (novelty)
-
-## Next Steps
-
-1. **Configure Firebase**
-   - Create a Firebase project
-   - Get your credentials
-   - Update `frontend/script.js` with your config
-
-2. **Set Environment Variables**
-   - Copy `.env.example` to `.env`
-   - Add your Firebase credentials
-
-3. **Run the Application**
-   - Start the backend: `python app.py`
-   - Open the frontend in your browser
-
-4. **Start Using**
-   - Create an account
-   - Set your profile and goals
-   - Start logging activities
-   - Track your progress!
-
-## Technology Stack
-
-- **Backend**: Python, Flask, Firebase Admin SDK
-- **Database**: Google Cloud Firestore
-- **Auth**: Firebase Authentication
-- **Frontend**: HTML5, CSS3, Vanilla JavaScript
-- **Charts**: Chart.js
-- **Styling**: Custom CSS with modern design patterns
+| Module | Responsibility |
+|---|---|
+| `auth.py` | Authentication and user identity |
+| `profile.py` | User profiles and health metrics |
+| `activity.py` | Workout and activity logging |
+| `goals.py` | Fitness goal management |
+| `coach.py` | Adaptive daily training planner |
+| `challenges.py` | Weekly fitness challenges |
+| `insights.py` | Progress analytics and insights |
+| `engagement.py` | Nutrition, notifications, community feed, and system statistics |
+| `db.py` | Firestore database utilities |
 
 ## Security
 
-- ✅ Firebase Authentication
-- ✅ Firestore Security Rules
-- ✅ Environment-based configuration
-- ✅ Sensitive data protection
-- ✅ CORS enabled for secure requests
+The application includes the following security-related components:
+
+- Firebase Authentication for user authentication.
+- Firestore Security Rules for database access control.
+- Environment-based configuration for sensitive settings.
+- `.gitignore` rules to prevent sensitive files from being committed.
+- CORS configuration for frontend-backend communication.
+
+Firebase Security Rules should be reviewed and configured according to the application's access requirements.
 
 ## Browser Support
 
-- Chrome/Chromium (recommended)
-- Firefox
+- Google Chrome / Chromium
+- Mozilla Firefox
+- Microsoft Edge
 - Safari
-- Edge
-- Mobile browsers (iOS Safari, Chrome Mobile)
+- Mobile browsers
 
 ## Troubleshooting
 
-**Issue**: Firebase not connected?
-- Verify `firebase-key.json` exists
-- Check Firebase config in `script.js`
-- Check browser console (F12) for errors
+**Firebase connection issues**
 
-**Issue**: Activities not saving?
-- Check user is logged in
-- Verify Firestore permissions
-- Check network tab in developer tools
+- Verify the Firebase project configuration.
+- Check the frontend Firebase configuration in `frontend/script.js`.
+- Verify that the backend credentials and environment variables are configured correctly.
+- Check the browser console and Flask terminal for errors.
 
-**Issue**: UI not loading?
-- Clear browser cache
-- Check console for JavaScript errors
-- Verify Firebase config is correct
+**Activities not saving**
 
-## Getting Help
+- Ensure the user is authenticated.
+- Verify Firestore Security Rules.
+- Check the browser's Network tab for failed requests.
+- Check the Flask terminal for backend errors.
 
-Refer to [SETUP.md](SETUP.md) for detailed setup instructions and troubleshooting.
+**Frontend not loading**
 
-### Useful Resources
-- [Firebase Documentation](https://firebase.google.com/docs)
-- [Flask Documentation](https://flask.palletsprojects.com/)
-- [Firestore Guide](https://firebase.google.com/docs/firestore)
+- Verify that the frontend files are present.
+- Check the browser console for JavaScript errors.
+- Confirm that the backend is running when required.
+- Clear the browser cache and reload the application.
 
 ## Future Enhancements
 
-- Mobile app (React Native)
-- Wearable device integration
-- Social features & leaderboards
-- Advanced meal planning
-- Workout templates
-- Push notifications
-- Advanced analytics & insights
+- Mobile application using React Native.
+- Wearable device integration.
+- Social features and leaderboards.
+- Advanced meal planning.
+- Custom workout templates.
+- Push notifications.
+- Enhanced analytics and insights.
+
+## Documentation
+
+For detailed installation, Firebase configuration, and deployment instructions, refer to:
+
+- [Setup Guide](SETUP.md)
+- [Firebase Documentation](https://firebase.google.com/docs)
+- [Flask Documentation](https://flask.palletsprojects.com/)
+- [Cloud Firestore Documentation](https://firebase.google.com/docs/firestore)
 
 ---
 
-**Ready to start? Follow the instructions in [SETUP.md](SETUP.md)**
-
-🏋️ Get fit with FitTracker!
+**FitTracker – Track your activities. Set your goals. Make progress.**
